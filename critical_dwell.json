@@ -1,0 +1,302 @@
+[
+  {
+    "n": 1,
+    "dwell": 0.02,
+    "success_rate": 1.0,
+    "switch_freq": 30.808586364142464
+  },
+  {
+    "n": 1,
+    "dwell": 0.04,
+    "success_rate": 1.0,
+    "switch_freq": 17.517517517517827
+  },
+  {
+    "n": 1,
+    "dwell": 0.06,
+    "success_rate": 1.0,
+    "switch_freq": 11.122233344455763
+  },
+  {
+    "n": 1,
+    "dwell": 0.08,
+    "success_rate": 1.0,
+    "switch_freq": 8.091424758091566
+  },
+  {
+    "n": 1,
+    "dwell": 0.1,
+    "success_rate": 1.0,
+    "switch_freq": 6.450895339784343
+  },
+  {
+    "n": 1,
+    "dwell": 0.125,
+    "success_rate": 1.0,
+    "switch_freq": 5.310866421977627
+  },
+  {
+    "n": 1,
+    "dwell": 0.15,
+    "success_rate": 1.0,
+    "switch_freq": 4.004004004004075
+  },
+  {
+    "n": 1,
+    "dwell": 0.175,
+    "success_rate": 1.0,
+    "switch_freq": 3.6703370036704013
+  },
+  {
+    "n": 1,
+    "dwell": 0.2,
+    "success_rate": 0.4444444444444444,
+    "switch_freq": 2.502502502502547
+  },
+  {
+    "n": 1,
+    "dwell": 0.225,
+    "success_rate": 0.2222222222222222,
+    "switch_freq": 1.501501501501528
+  },
+  {
+    "n": 1,
+    "dwell": 0.25,
+    "success_rate": 0.4444444444444444,
+    "switch_freq": 1.3763763763764008
+  },
+  {
+    "n": 1,
+    "dwell": 0.275,
+    "success_rate": 0.2222222222222222,
+    "switch_freq": 1.501501501501528
+  },
+  {
+    "n": 1,
+    "dwell": 0.3,
+    "success_rate": 0.2222222222222222,
+    "switch_freq": 1.2512512512512735
+  },
+  {
+    "n": 1,
+    "dwell": 0.325,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 1,
+    "dwell": 0.35,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 2,
+    "dwell": 0.01,
+    "success_rate": 0.7777777777777778,
+    "switch_freq": 62.920062920064034
+  },
+  {
+    "n": 2,
+    "dwell": 0.02,
+    "success_rate": 0.7777777777777778,
+    "switch_freq": 30.959530959531513
+  },
+  {
+    "n": 2,
+    "dwell": 0.03,
+    "success_rate": 0.7777777777777778,
+    "switch_freq": 21.736021736022117
+  },
+  {
+    "n": 2,
+    "dwell": 0.04,
+    "success_rate": 0.5555555555555556,
+    "switch_freq": 16.266266266266552
+  },
+  {
+    "n": 2,
+    "dwell": 0.05,
+    "success_rate": 0.3333333333333333,
+    "switch_freq": 11.594928261595134
+  },
+  {
+    "n": 2,
+    "dwell": 0.06,
+    "success_rate": 0.2222222222222222,
+    "switch_freq": 8.258258258258405
+  },
+  {
+    "n": 2,
+    "dwell": 0.07,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 2,
+    "dwell": 0.08,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 2,
+    "dwell": 0.09,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 2,
+    "dwell": 0.1,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 3,
+    "dwell": 0.002,
+    "success_rate": 0.5555555555555556,
+    "switch_freq": 121.47147147147362
+  },
+  {
+    "n": 3,
+    "dwell": 0.004,
+    "success_rate": 0.5555555555555556,
+    "switch_freq": 121.47147147147362
+  },
+  {
+    "n": 3,
+    "dwell": 0.006,
+    "success_rate": 0.5555555555555556,
+    "switch_freq": 86.28628628628782
+  },
+  {
+    "n": 3,
+    "dwell": 0.008,
+    "success_rate": 0.5555555555555556,
+    "switch_freq": 63.313313313314424
+  },
+  {
+    "n": 3,
+    "dwell": 0.01,
+    "success_rate": 0.5555555555555556,
+    "switch_freq": 63.313313313314424
+  },
+  {
+    "n": 3,
+    "dwell": 0.015,
+    "success_rate": 0.5555555555555556,
+    "switch_freq": 37.33733733733799
+  },
+  {
+    "n": 3,
+    "dwell": 0.02,
+    "success_rate": 0.3333333333333333,
+    "switch_freq": 26.86019352686067
+  },
+  {
+    "n": 3,
+    "dwell": 0.025,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 3,
+    "dwell": 0.03,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 4,
+    "dwell": 0.001,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 123.87387387387606
+  },
+  {
+    "n": 4,
+    "dwell": 0.002,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 123.87387387387606
+  },
+  {
+    "n": 4,
+    "dwell": 0.003,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 123.87387387387606
+  },
+  {
+    "n": 4,
+    "dwell": 0.005,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 123.87387387387606
+  },
+  {
+    "n": 4,
+    "dwell": 0.008,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 58.308308308309336
+  },
+  {
+    "n": 4,
+    "dwell": 0.01,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 58.308308308309336
+  },
+  {
+    "n": 4,
+    "dwell": 0.015,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 4,
+    "dwell": 0.02,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 5,
+    "dwell": 0.0005,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 127.87787787788014
+  },
+  {
+    "n": 5,
+    "dwell": 0.001,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 127.87787787788014
+  },
+  {
+    "n": 5,
+    "dwell": 0.002,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 127.87787787788014
+  },
+  {
+    "n": 5,
+    "dwell": 0.003,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 127.87787787788014
+  },
+  {
+    "n": 5,
+    "dwell": 0.005,
+    "success_rate": 0.1111111111111111,
+    "switch_freq": 127.87787787788014
+  },
+  {
+    "n": 5,
+    "dwell": 0.008,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 5,
+    "dwell": 0.01,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  },
+  {
+    "n": 5,
+    "dwell": 0.015,
+    "success_rate": 0.0,
+    "switch_freq": NaN
+  }
+]
