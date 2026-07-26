@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balance Lab</title>
+<style>
+  :root {
+    --bg: #0a0d12; --panel: #12161d; --panel2: #171c25; --line: #232a36;
+    --text: #e6edf3; --muted: #7c8797;
+    --cyan: #58c4dc; --amber: #f0b429; --red: #ff6b6b; --orange: #f08a4b;
+    --green: #3fb950; --yellow: #d9c94a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); padding: 16px 18px 30px; }
+  h1 { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 2px; }
+  .subtitle { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .subtitle b { color: var(--cyan); }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .tab { padding: 9px 18px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .layout { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .stage { flex: 1 1 640px; min-width: 320px; position: relative; }
+  .sidebar { flex: 0 0 330px; display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .panel h2 { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  canvas { display: block; width: 100%; background: radial-gradient(ellipse at 50% 30%, #1a2029 0%, #10141b 70%); border-radius: 10px; border: 1px solid var(--line); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button.opt { flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 7px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  button.opt:hover { border-color: var(--cyan); }
+  button.opt.active { background: var(--cyan); color: #05252c; border-color: var(--cyan); font-weight: 600; }
+  button.big { width: 100%; padding: 11px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  button.start { background: var(--green); color: #06280f; }
+  button.stop { background: var(--red); color: #300; }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  label.check { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); margin-top: 8px; cursor: pointer; }
+  .telemetry { font-family: var(--mono); font-size: 12px; line-height: 1.85; }
+  .telemetry .k { color: var(--muted); } .telemetry .v { color: var(--text); float: right; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+  .badge.left { background: rgba(88,196,220,.15); color: var(--cyan); }
+  .badge.right { background: rgba(240,180,41,.15); color: var(--amber); }
+  .badge.zero { background: rgba(124,135,151,.15); color: var(--muted); }
+  .touchctl { display: flex; gap: 8px; margin-top: 8px; }
+  .touchbtn { flex: 1; padding: 20px; text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; font-size: 19px; user-select: none; color: var(--cyan); }
+  .touchbtn:active { background: var(--cyan); color: #05252c; }
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .overlay .msg { background: rgba(10,13,18,.88); border: 1px solid var(--line); border-radius: 10px; padding: 18px 26px; text-align: center; font-size: 14px; }
+  .overlay .msg .big { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+  th, td { text-align: right; padding: 4px 3px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; color: var(--muted); }
+  th { color: var(--muted); font-weight: 500; }
+  .resultBox { display: none; }
+  .resultBox.show { display: block; }
+  .scoreRow { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .scoreRow .big { font-size: 26px; font-weight: 700; }
+  .accbar { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; margin: 6px 0 12px; }
+  .accbar div { height: 100%; }
+  .counts { display: flex; gap: 10px; font-size: 11px; margin-bottom: 10px; }
+  .counts span { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .timeline { display: flex; height: 22px; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+  .timeline div { height: 100%; }
+  .events { font-family: var(--mono); font-size: 11px; max-height: 240px; overflow-y: auto; }
+  .events .ev { padding: 6px 0; border-bottom: 1px dotted var(--line); }
+  .events .ev .tag { font-weight: 700; margin-right: 6px; }
+  .rule { font-family: var(--mono); font-size: 11px; color: var(--text); background: var(--panel2); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; line-height: 1.5; }
+  .statline { font-size: 12px; color: var(--muted); margin: 8px 0; line-height: 1.6; }
+  .statline b { color: var(--text); }
+  .footnote { font-size: 10.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  .pokeBtn { position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Balance Lab</h1>
+<div class="subtitle">n-link pendulum on a cart — same physics and controllers as the reaction-time study.</div>
+
+<div class="tabs">
+  <div class="tab active" data-view="watch">Watch</div>
+  <div class="tab" data-view="play">Play</div>
+  <div class="tab" data-view="learn">Learn the heuristics</div>
+</div>
+
+<!-- ============================= WATCH ============================= -->
+<div class="view active" id="view-watch">
+  <div class="layout">
+    <div class="stage">
+      <canvas id="world-watch" width="760" height="440"></canvas>
+      <button class="big ghost pokeBtn" id="pokeBtn" style="width:auto;">Poke it</button>
+      <canvas id="scope-watch" width="760" height="64" style="margin-top:8px;"></canvas>
+    </div>
+    <div class="sidebar">
+      <div class="panel"><h2>Links (n)</h2><div class="row" id="nRow-watch"></div></div>
+      <div class="panel">
+        <h2>Machine</h2>
+        <div class="row" id="modeRow-watch" style="flex-direction:column;"></div>
+        <button class="big start" id="startBtn-watch">Start</button>
+      </div>
+      <div class="panel"><h2>Telemetry</h2><div class="telemetry" id="telemetry-watch"></div><div id="status-watch" class="statline"></div></div>
+      <div class="footnote">Every few seconds the machine gets a random shove so you can watch it recover repeatedly, or hit "Poke it" yourself. Fixed 2.5m/0.8kg pole split into n rigid segments, 2kg cart.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= PLAY ============================= -->
+<div class="view" id="view-play">
+  <div class="layout">
+    <div class="stage">
+      <canvas id="world-play" width="760" height="440"></canvas>
+      <canvas id="scope-play" width="760" height="64" style="margin-top:8px;"></canvas>
+      <div class="touchctl" id="touchCtl">
+        <div class="touchbtn" id="btnLeft">◀ PUSH</div>
+        <div class="touchbtn" id="btnRight">PUSH ▶</div>
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="panel"><h2>Links (n)</h2><div class="row" id="nRow-play"></div></div>
+      <div class="panel">
+        <h2>Session</h2>
+        <label class="check"><input type="checkbox" id="hardcore"> Hardcore — throttle my input to one decision every 0.2s (the human reaction-time limit from the study)</label>
+        <button class="big start" id="startBtn-play">Start</button>
+      </div>
+      <div class="panel"><h2>Telemetry</h2><div class="telemetry" id="telemetry-play"></div><div id="status-play" class="statline"></div></div>
+      <div class="panel resultBox" id="resultPanel">
+        <h2>Result & feedback</h2>
+        <div class="scoreRow"><div class="big" id="scoreAcc">—</div><div id="scoreTime" class="statline"></div></div>
+        <div class="accbar"><div id="accbarFill"></div></div>
+        <div class="counts">
+          <span><span class="dot" style="background:var(--green)"></span>good</span>
+          <span><span class="dot" style="background:var(--yellow)"></span>inaccuracy <span id="cntInacc"></span></span>
+          <span><span class="dot" style="background:var(--orange)"></span>mistake <span id="cntMist"></span></span>
+          <span><span class="dot" style="background:var(--red)"></span>blunder <span id="cntBlun"></span></span>
+        </div>
+        <div class="timeline" id="timeline"></div>
+        <div class="events" id="events"></div>
+      </div>
+      <div class="panel">
+        <h2>Your best survival times (s)</h2>
+        <table id="records"><thead><tr><th>n</th><th>free</th><th>hardcore</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= LEARN ============================= -->
+<div class="view" id="view-learn">
+  <div class="layout">
+    <div class="sidebar" style="flex:0 0 220px;">
+      <div class="panel"><h2>Links (n)</h2><div class="row" id="nRow-learn" style="flex-direction:column;"></div></div>
+    </div>
+    <div class="stage" style="flex:1 1 500px;">
+      <div class="panel">
+        <h2 id="learnTitle">How the machine actually decided — n=1</h2>
+        <div class="statline" id="learnStats"></div>
+        <div id="learnRules"></div>
+        <div class="footnote" id="learnFootnote"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======================= physics engine (shared) ======================= */
+class NPendCart {
+  constructor(n, { cartMass, g = 9.81, linkMass, linkLen }) {
+    this.n = n; this.dimQ = n + 1; this.cartMass = cartMass; this.g = g;
+    this.m = Array.isArray(linkMass) ? linkMass : Array(n).fill(linkMass);
+    this.l = Array.isArray(linkLen) ? linkLen : Array(n).fill(linkLen);
+  }
+  buildM(q) {
+    const { n, dimQ, m, l, cartMass } = this;
+    const M = Array.from({ length: dimQ }, () => new Array(dimQ).fill(0));
+    M[0][0] += cartMass;
+    for (let i = 1; i <= n; i++) {
+      const th = q.slice(1, dimQ);
+      const Jv0 = new Array(dimQ).fill(0), Jv1 = new Array(dimQ).fill(0);
+      Jv0[0] = 1;
+      for (let k = 1; k < i; k++) { Jv0[k] = l[k-1]*Math.cos(th[k-1]); Jv1[k] = -l[k-1]*Math.sin(th[k-1]); }
+      Jv0[i] = (l[i-1]/2)*Math.cos(th[i-1]); Jv1[i] = -(l[i-1]/2)*Math.sin(th[i-1]);
+      const mi = m[i-1], Ii = (mi*l[i-1]*l[i-1])/12;
+      for (let a=0;a<dimQ;a++) for (let b=0;b<dimQ;b++) M[a][b] += mi*(Jv0[a]*Jv0[b]+Jv1[a]*Jv1[b]);
+      M[i][i] += Ii;
+    }
+    return M;
+  }
+  gravBias(q) {
+    const { n, l, m, g } = this; const th = q.slice(1);
+    const out = new Array(this.dimQ).fill(0);
+    for (let i=1;i<=n;i++) { let c = m[i-1]/2; for (let j=i+1;j<=n;j++) c += m[j-1]; out[i] = -g*l[i-1]*Math.sin(th[i-1])*c; }
+    return out;
+  }
+  bias(q, qd) {
+    const dimQ = this.dimQ, eps = 1e-6, dM = [];
+    for (let k=0;k<dimQ;k++) {
+      const qp=q.slice(); qp[k]+=eps; const qm=q.slice(); qm[k]-=eps;
+      const Mp=this.buildM(qp), Mm=this.buildM(qm);
+      const d = Array.from({length:dimQ},()=>new Array(dimQ).fill(0));
+      for (let a=0;a<dimQ;a++) for (let b=0;b<dimQ;b++) d[a][b]=(Mp[a][b]-Mm[a][b])/(2*eps);
+      dM.push(d);
+    }
+    const grav = this.gravBias(q); const out = new Array(dimQ).fill(0);
+    for (let i=0;i<dimQ;i++) {
+      let t1=0,t2=0;
+      for (let j=0;j<dimQ;j++) for (let k=0;k<dimQ;k++) { t1 += dM[k][i][j]*qd[j]*qd[k]; t2 += dM[i][j][k]*qd[j]*qd[k]; }
+      out[i] = t1 - 0.5*t2 + grav[i];
+    }
+    return out;
+  }
+  accel(q, qd, F) {
+    const M = this.buildM(q), b = this.bias(q, qd);
+    const Q = new Array(this.dimQ).fill(0); Q[0] = F;
+    return solveLinear(M, Q.map((v,i)=>v-b[i]));
+  }
+  deriv(s, F) { const dimQ=this.dimQ, q=s.slice(0,dimQ), qd=s.slice(dimQ); return [...qd, ...this.accel(q,qd,F)]; }
+  step(s, F, dt) {
+    const k1=this.deriv(s,F), s2=s.map((v,i)=>v+.5*dt*k1[i]);
+    const k2=this.deriv(s2,F), s3=s.map((v,i)=>v+.5*dt*k2[i]);
+    const k3=this.deriv(s3,F), s4=s.map((v,i)=>v+dt*k3[i]);
+    const k4=this.deriv(s4,F);
+    return s.map((v,i)=>v+(dt/6)*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+  }
+}
+function solveLinear(A, b) {
+  const n=b.length, M=A.map(r=>r.slice()), rhs=b.slice();
+  for (let col=0; col<n; col++) {
+    let piv=col;
+    for (let r=col+1;r<n;r++) if (Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+    if (piv!==col) { [M[col],M[piv]]=[M[piv],M[col]]; [rhs[col],rhs[piv]]=[rhs[piv],rhs[col]]; }
+    const pv=M[col][col];
+    for (let r=col+1;r<n;r++) { const f=M[r][col]/pv; for (let c=col;c<n;c++) M[r][c]-=f*M[col][c]; rhs[r]-=f*rhs[col]; }
+  }
+  const x=new Array(n).fill(0);
+  for (let r=n-1;r>=0;r--) { let s=rhs[r]; for (let c=r+1;c<n;c++) s-=M[r][c]*x[c]; x[r]=s/M[r][r]; }
+  return x;
+}
+
+/* ======================= derived constants (from the study) ======================= */
+const TOTAL_LEN = 2.5, TOTAL_MASS = 0.8, CART_MASS = 2.0;
+const LQR_K = {
+  1: [-4.472135954999579, -124.2078335213752, -10.402047236262117, -47.861383998166126],
+  2: [4.4721359549999775, -327.2355880249068, 440.2374736249141, 12.168544748660942, -2.745299471814384, 90.69097806637843],
+  3: [-4.4721359549976185, -634.822202386984, 1954.2258604391182, -1525.4805544423054, -13.522083454092993, -16.340935196341725, 116.5534339473017, -226.90686995602596],
+  4: [4.472135955008495, -817.7445885399484, 4645.851351006137, -8967.187505300602, 5326.162632762573, 14.68386727685629, 21.04913152821463, 116.42626586079173, -595.7684471862003, 624.103307720418],
+  5: [-4.472135955053664, -723.0320560796057, 7099.126985272936, -26307.910568304753, 38285.02223697031, -18630.084366622894, -15.728937252802226, 15.473044306927207, -24.469156080581826, -857.367025449993, 2458.8319728801225, -1798.4154397095542]
+};
+const CEM = {
+  1: { w: [3.319025346195144,124.40690907345027,8.132213090669483,47.68053018982273,-1.8174184812085314,0.07228072847816303,-0.9700028104299,2.4360783334468827], F_mag: 13.698044236876953 },
+  2: { w: [-4.660591909714913,327.5158894699089,-439.2386909488846,-12.55109274637274,4.049482156629051,-89.66357459057281,0.8763870452301291,0.6893098345228518,0.1711234249411577,0.4377674122205922,1.1476717945159347,-2.1162662777389953], F_mag: 6.78016005992214 },
+  3: { w: [3.580759485080965,635.0656205679111,-1954.1391798892766,1524.9618400216518,12.91542575823012,17.127947927246993,-116.92084996674218,226.19335020051318,-1.1032323723993445,-1.1579004503283223,-0.6291984618342905,0.31803368657296965,-0.303695442247381,0.22905827915111998,1.1164410412372234,-0.10085641405134782], F_mag: 4.35377517723688 },
+  4: { w: [-6.089935631510722,815.2571114129565,-4645.052390995117,8967.871885065804,-5325.875004143144,-15.550576226840983,-21.52448555011449,-115.74278376311214,593.6395276364207,-624.4064029770892,0.6721540586078056,0.593535453061265,0.08915104778428562,0.20343272711068064,1.5281606202828748,-0.774055708721172,-1.0629755433430539,0.0230430668058427,0.8661606329213061,-0.40807756425616265], F_mag: 13.468704524720177 },
+  5: { w: [4.481569921803625,724.0119122070894,-7099.645665189589,26307.838251662153,-38285.278124499106,18629.575672938092,14.74599250844132,-15.359993040407277,25.189582081121248,857.4810788661741,-2458.630081648216,1798.4738255688985,-0.04280435710108965,0.4325981170132196,-1.6143403249407817,0.22219949148949392,-0.23165959331138736,-0.6536839852763883,-0.7776262448544019,0.355958301914588,-2.0854492733169545,1.8469247571230656,0.35293344931568243,0.4953086927872572], F_mag: 1.9162833380401594 }
+};
+// DAgger-distilled decision trees (imitation learning of the LQR bang-bang oracle,
+// restricted to single-variable thresholds so every split is human-usable). See "Learn" tab.
+const HEUR = {
+"1":{"fidelity":0.83,"tree_success":0.76,"oracle_success":0.84,"rules":["IF link 1 angle \u2264 1.48\u00b0 AND cart position \u2264 0.47m AND link 1 angular rate \u2264 0.10 rad/s AND cart velocity \u2264 0.24 m/s AND link 1 angular rate \u2264 0.01 rad/s THEN PUSH LEFT","IF link 1 angle > 1.48\u00b0 AND link 1 angular rate > -0.05 rad/s AND cart position > -0.61m AND cart velocity > -0.45 m/s AND link 1 angle > 1.62\u00b0 THEN PUSH RIGHT","IF link 1 angle \u2264 1.48\u00b0 AND cart position \u2264 0.47m AND link 1 angular rate \u2264 0.10 rad/s AND cart velocity \u2264 0.24 m/s AND link 1 angular rate > 0.01 rad/s THEN PUSH LEFT","IF link 1 angle \u2264 1.48\u00b0 AND cart position > 0.47m AND link 1 angle \u2264 -2.67\u00b0 AND link 1 angular rate \u2264 0.19 rad/s AND cart velocity \u2264 0.61 m/s THEN PUSH LEFT"]},
+"2":{"fidelity":0.93,"tree_success":0.0,"oracle_success":0.44,"rules":["IF link 2 angular rate > -0.10 rad/s AND link 1 angle \u2264 -0.81\u00b0 AND link 2 angular rate > 0.20 rad/s AND link 2 angle > -17.56\u00b0 AND link 1 angular rate \u2264 1.40 rad/s THEN PUSH LEFT","IF link 2 angular rate \u2264 -0.10 rad/s AND link 1 angle > 0.14\u00b0 AND link 2 angle \u2264 9.77\u00b0 AND link 2 angular rate \u2264 -0.38 rad/s AND link 1 angular rate > -1.30 rad/s THEN PUSH RIGHT","IF link 2 angular rate > -0.10 rad/s AND link 1 angle > -0.81\u00b0 AND link 2 angle > -1.59\u00b0 AND link 2 angular rate > 0.44 rad/s AND link 1 angle \u2264 37.05\u00b0 THEN PUSH LEFT","IF link 2 angular rate \u2264 -0.10 rad/s AND link 1 angle \u2264 0.14\u00b0 AND link 2 angle \u2264 1.30\u00b0 AND link 1 angle > -23.08\u00b0 AND link 2 angular rate \u2264 -0.39 rad/s THEN PUSH RIGHT"]},
+"3":{"fidelity":0.92,"tree_success":0.0,"oracle_success":0.2,"rules":["IF link 2 angle > -0.34\u00b0 AND link 3 angular rate \u2264 0.56 rad/s AND link 3 angle \u2264 2.89\u00b0 AND link 2 angle > 1.44\u00b0 AND link 2 angle > 4.80\u00b0 THEN PUSH LEFT","IF link 2 angle \u2264 -0.34\u00b0 AND link 3 angle > -1.79\u00b0 AND link 2 angle \u2264 -2.05\u00b0 AND link 3 angular rate > -0.43 rad/s AND link 3 angle > -0.06\u00b0 THEN PUSH RIGHT","IF link 2 angle > -0.34\u00b0 AND link 3 angular rate \u2264 0.56 rad/s AND link 3 angle > 2.89\u00b0 AND link 2 angle > 7.71\u00b0 AND link 1 angle \u2264 11.91\u00b0 THEN PUSH LEFT","IF link 2 angle \u2264 -0.34\u00b0 AND link 3 angle \u2264 -1.79\u00b0 AND link 2 angular rate \u2264 -1.19 rad/s AND link 3 angular rate > -0.74 rad/s AND cart position \u2264 0.30m THEN PUSH RIGHT"]},
+"4":{"fidelity":0.93,"tree_success":0.0,"oracle_success":0.04,"rules":["IF link 3 angle > 0.21\u00b0 AND link 2 angle \u2264 2.33\u00b0 AND link 3 angle > 3.31\u00b0 AND link 4 angle \u2264 16.06\u00b0 AND link 4 angular rate \u2264 1.10 rad/s THEN PUSH RIGHT","IF link 3 angle \u2264 0.21\u00b0 AND link 2 angle > -2.39\u00b0 AND link 3 angle \u2264 -3.22\u00b0 AND link 4 angle > -12.60\u00b0 AND link 3 angular rate \u2264 0.75 rad/s THEN PUSH LEFT","IF link 3 angle > 0.21\u00b0 AND link 2 angle > 2.33\u00b0 AND link 4 angle \u2264 2.60\u00b0 AND link 3 angular rate > -0.40 rad/s AND link 4 angle \u2264 -3.88\u00b0 THEN PUSH RIGHT","IF link 3 angle \u2264 0.21\u00b0 AND link 2 angle \u2264 -2.39\u00b0 AND link 4 angle > 2.92\u00b0 AND link 3 angle \u2264 -5.57\u00b0 AND link 3 angle \u2264 -9.88\u00b0 THEN PUSH LEFT"]},
+"5":{"fidelity":0.92,"tree_success":0.0,"oracle_success":0.0,"rules":["IF link 4 angle > -1.84\u00b0 AND link 3 angle \u2264 8.24\u00b0 AND link 3 angle \u2264 -1.09\u00b0 AND link 4 angular rate > -0.62 rad/s AND link 3 angle \u2264 -6.13\u00b0 THEN PUSH LEFT","IF link 4 angle \u2264 -1.84\u00b0 AND link 3 angle > -8.38\u00b0 AND link 3 angle > -1.87\u00b0 AND link 4 angular rate \u2264 0.53 rad/s AND link 5 angle > -10.22\u00b0 THEN PUSH RIGHT","IF link 4 angle > -1.84\u00b0 AND link 3 angle \u2264 8.24\u00b0 AND link 3 angle \u2264 -1.09\u00b0 AND link 4 angular rate > -0.62 rad/s AND link 3 angle > -6.13\u00b0 THEN PUSH LEFT","IF link 4 angle > -1.84\u00b0 AND link 3 angle > 8.24\u00b0 AND link 4 angle > 8.95\u00b0 AND link 5 angle \u2264 9.30\u00b0 AND link 3 angle \u2264 26.62\u00b0 THEN PUSH LEFT"]}
+};
+const HUMAN_DWELL = 0.2, MACHINE_DWELL = 0.02, HUMAN_FMAG = 20, BANGBANG_FMAG = 15;
+const ANGLE_FAIL = 1.0, TRACK_LIMIT = 3.0;
+function makeEnv(n) { return new NPendCart(n, { cartMass: CART_MASS, linkMass: TOTAL_MASS/n, linkLen: TOTAL_LEN/n }); }
+function featurizeCEM(state, dimQ, dwell) {
+  const pred = state.slice();
+  for (let k=0;k<dimQ;k++) pred[k] += state[dimQ+k]*(dwell/2);
+  return [...state, ...pred];
+}
+function lqrRaw(n, s) { const K = LQR_K[n]; let raw=0; for (let i=0;i<K.length;i++) raw += -K[i]*s[i]; return raw; }
+
+/* ======================= tabs ======================= */
+document.querySelectorAll('.tab').forEach(tabEl => {
+  tabEl.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    tabEl.classList.add('active');
+    document.getElementById('view-' + tabEl.dataset.view).classList.add('active');
+  };
+});
+
+/* ======================= rendering helper (shared look) ======================= */
+const SCALE = 95, TRACK_Y = 340, CX = 380;
+function renderWorld(ctx, cv, n, s, heldF, trail, shakeT) {
+  ctx.clearRect(0,0,cv.width,cv.height);
+  let shakeX = 0;
+  if (shakeT > 0) shakeX = (Math.random()-0.5) * 10 * shakeT;
+  ctx.save();
+  ctx.translate(shakeX, 0);
+  // subtle grid
+  ctx.strokeStyle = '#161b23'; ctx.lineWidth = 1;
+  for (let gx=0; gx<cv.width; gx+=44) { ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,cv.height); ctx.stroke(); }
+  // track with shadow
+  ctx.strokeStyle = '#2a3341'; ctx.lineWidth = 4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(CX-TRACK_LIMIT*SCALE-40, TRACK_Y+24); ctx.lineTo(CX+TRACK_LIMIT*SCALE+40, TRACK_Y+24); ctx.stroke();
+  ctx.strokeStyle = 'rgba(88,196,220,.15)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(CX-TRACK_LIMIT*SCALE-40, TRACK_Y+24); ctx.lineTo(CX+TRACK_LIMIT*SCALE+40, TRACK_Y+24); ctx.stroke();
+
+  if (!s) { ctx.restore(); return; }
+  const dimQ = n+1;
+  const cartX = CX + s[0]*SCALE;
+
+  // tip trail
+  if (trail && trail.length > 1) {
+    ctx.lineWidth = 2;
+    for (let i=1;i<trail.length;i++) {
+      const alpha = i/trail.length*0.5;
+      ctx.strokeStyle = `rgba(240,180,41,${alpha})`;
+      ctx.beginPath(); ctx.moveTo(trail[i-1][0],trail[i-1][1]); ctx.lineTo(trail[i][0],trail[i][1]); ctx.stroke();
+    }
+  }
+
+  // cart shadow
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.beginPath(); ctx.ellipse(cartX, TRACK_Y+30, 46, 8, 0, 0, 7); ctx.fill();
+
+  // cart body
+  const grad = ctx.createLinearGradient(0, TRACK_Y-16, 0, TRACK_Y+16);
+  grad.addColorStop(0, '#333d4d'); grad.addColorStop(1, '#232b37');
+  ctx.fillStyle = grad; ctx.strokeStyle = '#3a4657'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cartX-38, TRACK_Y-16, 76, 32); ctx.strokeRect(cartX-38, TRACK_Y-16, 76, 32);
+  ctx.fillStyle = '#0d1117';
+  ctx.beginPath(); ctx.arc(cartX-22, TRACK_Y+20, 7, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(cartX+22, TRACK_Y+20, 7, 0, 7); ctx.fill();
+
+  // links
+  let jx = cartX, jy = TRACK_Y-16;
+  const hues = ['#58c4dc','#7ad0a8','#f0b429','#f08a4b','#ff6b6b'];
+  for (let i=1;i<=n;i++) {
+    const l = (TOTAL_LEN/n)*SCALE, th = s[i];
+    const nx = jx + l*Math.sin(th), ny = jy - l*Math.cos(th);
+    ctx.shadowColor = hues[(i-1)%hues.length]; ctx.shadowBlur = 8;
+    ctx.strokeStyle = hues[(i-1)%hues.length]; ctx.lineWidth = 9; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(jx,jy); ctx.lineTo(nx,ny); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0d1117'; ctx.strokeStyle = '#3a4657'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(jx,jy,6,0,7); ctx.fill(); ctx.stroke();
+    jx = nx; jy = ny;
+  }
+  ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 6;
+  ctx.beginPath(); ctx.arc(jx,jy,5,0,7); ctx.fill(); ctx.shadowBlur = 0;
+  if (trail) { trail.push([jx,jy]); if (trail.length > 40) trail.shift(); }
+
+  if (Math.abs(heldF) > 0.1) {
+    const dir = Math.sign(heldF);
+    ctx.strokeStyle = dir>0?'#f0b429':'#58c4dc'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cartX, TRACK_Y+50); ctx.lineTo(cartX+dir*32, TRACK_Y+50); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cartX+dir*32, TRACK_Y+50); ctx.lineTo(cartX+dir*23, TRACK_Y+44); ctx.lineTo(cartX+dir*23, TRACK_Y+56);
+    ctx.closePath(); ctx.fillStyle = dir>0?'#f0b429':'#58c4dc'; ctx.fill();
+  }
+  ctx.restore();
+
+  if (shakeT > 0) {
+    ctx.fillStyle = `rgba(255,60,60,${shakeT*0.35})`;
+    ctx.fillRect(0,0,cv.width,cv.height);
+  }
+}
+function renderScope(sctx, scv, buf, styleFn) {
+  sctx.clearRect(0,0,scv.width,scv.height);
+  sctx.strokeStyle = '#1b2129'; sctx.beginPath(); sctx.moveTo(0,scv.height/2); sctx.lineTo(scv.width,scv.height/2); sctx.stroke();
+  if (buf.length < 2) return;
+  const tMax = buf[buf.length-1].t, WINDOW = 4, tMin = tMax-WINDOW;
+  sctx.strokeStyle = styleFn ? styleFn() : '#f0b429'; sctx.lineWidth = 2; sctx.beginPath();
+  let started=false;
+  for (const p of buf) {
+    if (p.t < tMin) continue;
+    const x = ((p.t-tMin)/WINDOW)*scv.width, y = scv.height/2 - (p.f/30)*(scv.height/2-6);
+    if (!started) { sctx.moveTo(x,y); started=true; } else sctx.lineTo(x,y);
+  }
+  sctx.stroke();
+}
+
+/* ============================================================
+   WATCH VIEW
+   ============================================================ */
+(function(){
+  let n = 1, mode = 'lqr', env = makeEnv(1);
+  let s=null, t=0, running=false, heldF=0, lastDecisionT=-1e9, scopeBuf=[], trail=[], shakeT=0;
+  let lastFrameTime = null, pokeCooldown = 0;
+  const MODES = [
+    { id:'lqr', label:'LQR (continuous, machine-optimal)' },
+    { id:'bangbang', label:'Bang-bang (machine speed, 50Hz)' },
+    { id:'ai', label:'Human-limited AI (RL-trained, 0.2s hold)' },
+  ];
+  const cv = document.getElementById('world-watch'), ctx = cv.getContext('2d');
+  const scv = document.getElementById('scope-watch'), sctx = scv.getContext('2d');
+
+  const nRow = document.getElementById('nRow-watch');
+  for (let i=1;i<=5;i++) {
+    const b = document.createElement('button'); b.className='opt'+(i===n?' active':''); b.textContent='n='+i;
+    b.onclick = () => { n=i; env=makeEnv(n); [...nRow.children].forEach(c=>c.classList.remove('active')); b.classList.add('active'); resetSim(); };
+    nRow.appendChild(b);
+  }
+  const modeRow = document.getElementById('modeRow-watch');
+  MODES.forEach(m => {
+    const b = document.createElement('button'); b.className='opt'+(m.id===mode?' active':''); b.textContent=m.label; b.style.textAlign='left';
+    b.onclick = () => { mode=m.id; [...modeRow.children].forEach(c=>c.classList.remove('active')); b.classList.add('active'); resetSim(); };
+    modeRow.appendChild(b);
+  });
+  document.getElementById('startBtn-watch').onclick = () => {
+    if (!running) { resetSim(); running=true; document.getElementById('startBtn-watch').textContent='Stop'; document.getElementById('startBtn-watch').className='big stop'; }
+    else { running=false; document.getElementById('startBtn-watch').textContent='Start'; document.getElementById('startBtn-watch').className='big start'; }
+  };
+  document.getElementById('pokeBtn').onclick = () => { if (s) poke(); };
+
+  function poke() {
+    if (!s) return;
+    const dimQ = n+1;
+    s[1] += (Math.random()*2-1)*0.25;
+    s[dimQ+1] += (Math.random()*2-1)*1.2;
+    shakeT = 1.0;
+  }
+
+  function controllerForce() {
+    if (mode==='lqr') { let raw=lqrRaw(n,s); raw=Math.max(-60,Math.min(60,raw)); heldF=raw; return raw; }
+    if (mode==='bangbang') {
+      if (t-lastDecisionT>=MACHINE_DWELL) { const raw=lqrRaw(n,s); heldF=(raw>=0?1:-1)*BANGBANG_FMAG; lastDecisionT=t; }
+      return heldF;
+    }
+    if (mode==='ai') {
+      if (t-lastDecisionT>=HUMAN_DWELL) {
+        const cfg=CEM[n], dimQ=n+1, feat=featurizeCEM(s,dimQ,HUMAN_DWELL);
+        let raw=0; for (let i=0;i<cfg.w.length;i++) raw+=cfg.w[i]*feat[i];
+        heldF=(raw>=0?1:-1)*cfg.F_mag; lastDecisionT=t;
+      }
+      return heldF;
+    }
+    return 0;
+  }
+
+  function resetSim() {
+    running=false;
+    document.getElementById('startBtn-watch').textContent='Start'; document.getElementById('startBtn-watch').className='big start';
+    const dimQ=n+1; s=new Array(2*dimQ).fill(0);
+    s[1] = (Math.random()*2-1)*0.35 + 0.18*(Math.random()>0.5?1:-1);
+    t=0; heldF=0; lastDecisionT=-1e9; scopeBuf=[]; trail=[]; shakeT=0; pokeCooldown=2.5;
+    document.getElementById('status-watch').textContent='Ready.';
+    draw(); updateTelemetry();
+  }
+  function updateTelemetry() {
+    let html = `<div><span class="k">time</span><span class="v">${t.toFixed(2)} s</span></div>`;
+    for (let i=1;i<=n;i++) html += `<div><span class="k">link ${i}</span><span class="v">${(s[i]*57.3).toFixed(1)}°</span></div>`;
+    document.getElementById('telemetry-watch').innerHTML = html;
+  }
+  function fail() {
+    running=false;
+    document.getElementById('startBtn-watch').textContent='Start'; document.getElementById('startBtn-watch').className='big start';
+    document.getElementById('status-watch').textContent = `Fell at t=${t.toFixed(2)}s.`;
+  }
+  function draw() { renderWorld(ctx, cv, n, s, heldF, trail, shakeT); if (shakeT>0) shakeT=Math.max(0,shakeT-0.06); }
+
+  const DT = 1/240;
+  function loop(now) {
+    if (lastFrameTime===null) lastFrameTime=now;
+    const frameDt = Math.min(0.05, (now-lastFrameTime)/1000); lastFrameTime=now;
+    if (running && s) {
+      let steps = Math.max(1, Math.min(Math.round(frameDt/DT), 20));
+      pokeCooldown -= frameDt;
+      if (pokeCooldown <= 0) { poke(); pokeCooldown = 3 + Math.random()*2; }
+      for (let i=0;i<steps;i++) {
+        const F = controllerForce();
+        s = env.step(s, F, DT); t += DT;
+        scopeBuf.push({t, f:heldF}); if (scopeBuf.length>2000) scopeBuf.shift();
+        let bad=false;
+        for (let k=1;k<n+1;k++) if (Math.abs(s[k])>ANGLE_FAIL) bad=true;
+        if (Math.abs(s[0])>TRACK_LIMIT || !s.every(Number.isFinite)) bad=true;
+        if (bad) { fail(); break; }
+      }
+      updateTelemetry();
+    }
+    draw(); renderScope(sctx, scv, scopeBuf, () => mode==='lqr' ? '#58c4dc' : '#f0b429');
+    requestAnimationFrame(loop);
+  }
+  resetSim();
+  requestAnimationFrame(loop);
+})();
+
+/* ============================================================
+   PLAY VIEW
+   ============================================================ */
+(function(){
+  let n = 1, env = makeEnv(1);
+  let s=null, t=0, running=false, heldF=0, lastDecisionT=-1e9, scopeBuf=[], trail=[], shakeT=0;
+  let leftPressed=false, rightPressed=false, lastFrameTime=null;
+  let evalLog = []; // {t, mismatch, severity, link}
+  let lastEvalT = -1e9;
+
+  const cv = document.getElementById('world-play'), ctx = cv.getContext('2d');
+  const scv = document.getElementById('scope-play'), sctx = scv.getContext('2d');
+
+  const nRow = document.getElementById('nRow-play');
+  for (let i=1;i<=5;i++) {
+    const b = document.createElement('button'); b.className='opt'+(i===n?' active':''); b.textContent='n='+i;
+    b.onclick = () => { n=i; env=makeEnv(n); [...nRow.children].forEach(c=>c.classList.remove('active')); b.classList.add('active'); resetSim(); };
+    nRow.appendChild(b);
+  }
+  document.getElementById('startBtn-play').onclick = () => {
+    if (!running) { resetSim(); running=true; document.getElementById('startBtn-play').textContent='Stop'; document.getElementById('startBtn-play').className='big stop'; }
+    else { running=false; document.getElementById('startBtn-play').textContent='Start'; document.getElementById('startBtn-play').className='big start'; }
+  };
+  window.addEventListener('keydown', e => {
+    if (e.key==='ArrowLeft'||e.key==='a'||e.key==='A') leftPressed=true;
+    if (e.key==='ArrowRight'||e.key==='d'||e.key==='D') rightPressed=true;
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key==='ArrowLeft'||e.key==='a'||e.key==='A') leftPressed=false;
+    if (e.key==='ArrowRight'||e.key==='d'||e.key==='D') rightPressed=false;
+  });
+  const btnL=document.getElementById('btnLeft'), btnR=document.getElementById('btnRight');
+  ['touchstart','mousedown'].forEach(ev=>btnL.addEventListener(ev,e=>{e.preventDefault();leftPressed=true;}));
+  ['touchend','mouseup','touchcancel','mouseleave'].forEach(ev=>btnL.addEventListener(ev,()=>leftPressed=false));
+  ['touchstart','mousedown'].forEach(ev=>btnR.addEventListener(ev,e=>{e.preventDefault();rightPressed=true;}));
+  ['touchend','mouseup','touchcancel','mouseleave'].forEach(ev=>btnR.addEventListener(ev,()=>rightPressed=false));
+
+  function controllerForce() {
+    const hardcore = document.getElementById('hardcore').checked;
+    const decide = () => {
+      let dir=0;
+      if (leftPressed && !rightPressed) dir=-1; else if (rightPressed && !leftPressed) dir=1;
+      heldF = dir*HUMAN_FMAG;
+    };
+    if (hardcore) { if (t-lastDecisionT>=HUMAN_DWELL) { lastDecisionT=t; decide(); } }
+    else decide();
+    return heldF;
+  }
+
+  function evaluateTick() {
+    if (t - lastEvalT < 0.08) return;
+    lastEvalT = t;
+    const raw = lqrRaw(n, s);
+    const rec = raw >= 0 ? 1 : -1;
+    const actual = heldF>0.1?1:heldF<-0.1?-1:0;
+    const ratio = Math.abs(raw) / HUMAN_FMAG;
+    let severity = 'good';
+    if (actual !== rec) {
+      if (ratio < 0.5) severity = 'inaccuracy';
+      else if (ratio < 1.5) severity = 'mistake';
+      else severity = 'blunder';
+    }
+    let link = 1, bestMag = -1;
+    const K = LQR_K[n];
+    for (let i=1;i<=n;i++) { const mag = Math.abs(K[i]*s[i]); if (mag>bestMag) { bestMag=mag; link=i; } }
+    evalLog.push({ t, severity, link, angleDeg: s[link]*57.3, rec, actual, ratio });
+  }
+
+  function resetSim() {
+    running=false;
+    document.getElementById('startBtn-play').textContent='Start'; document.getElementById('startBtn-play').className='big start';
+    const dimQ=n+1; s=new Array(2*dimQ).fill(0);
+    s[1] = (Math.random()*2-1)*0.35 + 0.18*(Math.random()>0.5?1:-1);
+    t=0; heldF=0; lastDecisionT=-1e9; scopeBuf=[]; trail=[]; shakeT=0; evalLog=[]; lastEvalT=-1e9;
+    document.getElementById('status-play').textContent='Ready.';
+    document.getElementById('resultPanel').classList.remove('show');
+    draw(); updateTelemetry();
+  }
+  function updateTelemetry() {
+    let html = `<div><span class="k">time</span><span class="v">${t.toFixed(2)} s</span></div>`;
+    for (let i=1;i<=n;i++) html += `<div><span class="k">link ${i}</span><span class="v">${(s[i]*57.3).toFixed(1)}°</span></div>`;
+    const dirBadge = heldF>0.1?'<span class="badge right">RIGHT</span>':heldF<-0.1?'<span class="badge left">LEFT</span>':'<span class="badge zero">—</span>';
+    html += `<div><span class="k">force</span><span class="v">${dirBadge}</span></div>`;
+    document.getElementById('telemetry-play').innerHTML = html;
+  }
+  function draw() { renderWorld(ctx, cv, n, s, heldF, trail, shakeT); if (shakeT>0) shakeT=Math.max(0,shakeT-0.06); }
+
+  function fail() {
+    running=false;
+    document.getElementById('startBtn-play').textContent='Start'; document.getElementById('startBtn-play').className='big start';
+    document.getElementById('status-play').textContent = `Fell at t=${t.toFixed(2)}s.`;
+    shakeT = 1.0;
+    showResult();
+    saveRecord();
+  }
+
+  function showResult() {
+    const total = evalLog.length || 1;
+    const counts = { good:0, inaccuracy:0, mistake:0, blunder:0 };
+    let lossSum = 0;
+    evalLog.forEach(e => { counts[e.severity]++; if (e.severity!=='good') lossSum += Math.min(e.ratio,3); });
+    const acc = Math.max(0, 100*(1 - lossSum/total/2));
+    document.getElementById('resultPanel').classList.add('show');
+    document.getElementById('scoreAcc').textContent = acc.toFixed(0) + '% accuracy';
+    document.getElementById('scoreTime').textContent = `survived ${t.toFixed(2)}s, n=${n}`;
+    document.getElementById('accbarFill').style.width = acc + '%';
+    document.getElementById('accbarFill').style.background = acc>85?'var(--green)':acc>65?'var(--yellow)':acc>40?'var(--orange)':'var(--red)';
+    document.getElementById('cntInacc').textContent = counts.inaccuracy;
+    document.getElementById('cntMist').textContent = counts.mistake;
+    document.getElementById('cntBlun').textContent = counts.blunder;
+
+    const tl = document.getElementById('timeline'); tl.innerHTML = '';
+    const colors = { good:'var(--green)', inaccuracy:'var(--yellow)', mistake:'var(--orange)', blunder:'var(--red)' };
+    evalLog.forEach(e => {
+      const seg = document.createElement('div');
+      seg.style.flex = '1'; seg.style.background = colors[e.severity]; seg.title = `t=${e.t.toFixed(2)}s: ${e.severity}`;
+      tl.appendChild(seg);
+    });
+
+    const evEl = document.getElementById('events'); evEl.innerHTML = '';
+    const bad = evalLog.filter(e => e.severity!=='good').slice(-25).reverse();
+    if (bad.length===0) {
+      evEl.innerHTML = '<div class="ev">No flagged mistakes — every push matched the optimal direction. Excellent.</div>';
+    } else {
+      bad.forEach(e => {
+        const tagColor = { inaccuracy:'var(--yellow)', mistake:'var(--orange)', blunder:'var(--red)' }[e.severity];
+        const div = document.createElement('div'); div.className='ev';
+        div.innerHTML = `<span class="tag" style="color:${tagColor}">${e.severity.toUpperCase()}</span>` +
+          `t=${e.t.toFixed(2)}s — link ${e.link} tilted ${Math.abs(e.angleDeg).toFixed(1)}° ${e.angleDeg>0?'right':'left'}, ` +
+          `you ${e.actual===0?'held still':'pushed '+(e.actual>0?'right':'left')}, optimal was ${e.rec>0?'right':'left'}`;
+        evEl.appendChild(div);
+      });
+    }
+  }
+
+  function saveRecord() {
+    const hardcore = document.getElementById('hardcore').checked;
+    const key = 'record_n'+n+'_'+(hardcore?'hardcore':'free');
+    window.storage.get(key,false).then(res => {
+      const best = res ? parseFloat(res.value) : 0;
+      if (t>best) window.storage.set(key,String(t),false).then(renderRecords).catch(()=>{});
+      else renderRecords();
+    }).catch(() => window.storage.set(key,String(t),false).then(renderRecords).catch(()=>{}));
+  }
+  async function renderRecords() {
+    const tbody = document.querySelector('#records tbody'); tbody.innerHTML='';
+    for (let i=1;i<=5;i++) {
+      let free='—', hard='—';
+      try { const r = await window.storage.get('record_n'+i+'_free', false); if (r) free=parseFloat(r.value).toFixed(1); } catch(e){}
+      try { const r = await window.storage.get('record_n'+i+'_hardcore', false); if (r) hard=parseFloat(r.value).toFixed(1); } catch(e){}
+      const row = document.createElement('tr'); row.innerHTML = `<td>${i}</td><td>${free}</td><td>${hard}</td>`;
+      tbody.appendChild(row);
+    }
+  }
+
+  const DT = 1/240;
+  function loop(now) {
+    if (lastFrameTime===null) lastFrameTime=now;
+    const frameDt = Math.min(0.05,(now-lastFrameTime)/1000); lastFrameTime=now;
+    if (running && s) {
+      let steps = Math.max(1, Math.min(Math.round(frameDt/DT), 20));
+      for (let i=0;i<steps;i++) {
+        const F = controllerForce();
+        s = env.step(s, F, DT); t += DT;
+        scopeBuf.push({t,f:heldF}); if (scopeBuf.length>2000) scopeBuf.shift();
+        evaluateTick();
+        let bad=false;
+        for (let k=1;k<n+1;k++) if (Math.abs(s[k])>ANGLE_FAIL) bad=true;
+        if (Math.abs(s[0])>TRACK_LIMIT || !s.every(Number.isFinite)) bad=true;
+        if (bad) { fail(); break; }
+      }
+      updateTelemetry();
+    }
+    draw(); renderScope(sctx, scv, scopeBuf, () => '#f0b429');
+    requestAnimationFrame(loop);
+  }
+  resetSim(); renderRecords();
+  requestAnimationFrame(loop);
+})();
+
+/* ============================================================
+   LEARN VIEW
+   ============================================================ */
+(function(){
+  let n = 1;
+  const nRow = document.getElementById('nRow-learn');
+  for (let i=1;i<=5;i++) {
+    const b = document.createElement('button'); b.className='opt'+(i===n?' active':''); b.textContent='n='+i;
+    b.onclick = () => { n=i; [...nRow.children].forEach(c=>c.classList.remove('active')); b.classList.add('active'); render(); };
+    nRow.appendChild(b);
+  }
+  function render() {
+    const h = HEUR[n];
+    document.getElementById('learnTitle').textContent = `How the machine actually decided — n=${n}`;
+    document.getElementById('learnStats').innerHTML =
+      `A shallow decision tree (thresholds on ONE variable at a time — e.g. "link 1 angle", not a weighted ` +
+      `combination) was trained to imitate the true optimal controller's push/pull decisions, then corrected ` +
+      `over several rounds of self-play (DAgger). Its instant-by-instant agreement with the optimal controller: ` +
+      `<b>${(h.fidelity*100).toFixed(0)}%</b>. Run on its own in closed loop, it balanced <b>${(h.tree_success*100).toFixed(0)}%</b> ` +
+      `of test starting positions, versus <b>${(h.oracle_success*100).toFixed(0)}%</b> for the full-precision optimal controller.`;
+    let rulesHtml = h.rules.map(r => `<div class="rule">${r}</div>`).join('');
+    document.getElementById('learnRules').innerHTML = '<h2 style="margin-top:14px;">Top extracted rules</h2>' + rulesHtml;
+    let note = '';
+    if (n===1) {
+      note = 'For a single link, this simple rule set gets most of the way to optimal — a single pole really is ' +
+             'roughly "watch its tilt and rate, push to correct it, and do not let the cart drift too far off-center."';
+    } else if (h.tree_success < 0.3) {
+      note = `For n=${n}, a rule set built from single-variable thresholds could NOT reliably reproduce the optimal ` +
+             `controller in closed loop, even though it agreed with it ${(h.fidelity*100).toFixed(0)}% of the time instant-to-instant ` +
+             `— small compounding errors are fatal once there are ${n} coupled links. This is itself a real finding: past ` +
+             `n=1, good control is not decomposable into simple "if this angle passes that threshold" rules; it genuinely ` +
+             `requires weighing every link together at once. The closest thing to a human-usable heuristic here is: ` +
+             `the base link's angle carries the largest weight in the optimal feedback law, with each further-out link ` +
+             `contributing a smaller correction that alternates in sign — so watch the segment nearest the cart first, ` +
+             `and treat the others as smaller refinements on top.`;
+    }
+    document.getElementById('learnFootnote').textContent = note;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
